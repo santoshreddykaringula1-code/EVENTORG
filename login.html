@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | EventOrg</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Agency+FB:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0d0d12;
+            --primary-accent: #ff4a57;
+            --secondary-accent: #ff8f70;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --apple-green: #30d158;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: #fff; overflow-x: hidden; min-height: 100vh; }
+
+        /* --- BACKGROUND --- */
+        .bg-visuals { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; display: flex; flex-direction: column; justify-content: center; gap: 30px; background: radial-gradient(circle at center, #1a1a24 0%, #0d0d12 100%); overflow: hidden; }
+        .row-container { width: 100%; overflow: hidden; mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent); }
+        .scroll-row { display: flex; width: fit-content; gap: 20px; }
+        .animate-ltr { animation: scrollLTR 60s linear infinite; }
+        .animate-rtl { animation: scrollRTL 60s linear infinite; }
+        @keyframes scrollLTR { from { transform: translateX(-50%); } to { transform: translateX(0%); } }
+        @keyframes scrollRTL { from { transform: translateX(0%); } to { transform: translateX(-50%); } }
+        .bg-card { width: 380px; height: 240px; flex-shrink: 0; border-radius: 15px; overflow: hidden; border: 1px solid var(--glass-border); filter: grayscale(100%) brightness(0.3); transition: 0.6s; }
+        .bg-card img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- HEADER --- */
+        .header { position: fixed; top: 0; width: 100%; height: 80px; display: flex; justify-content: space-between; align-items: center; padding: 0 5%; background: rgba(13, 13, 18, 0.7); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); z-index: 1000; }
+        .logo-container { display: flex; align-items: center; gap: 20px; }
+        .menu-trigger { font-size: 24px; cursor: pointer; color: #fff; transition: color 0.3s; }
+        .logo { font-family: 'Agency FB', sans-serif; font-size: 32px; font-weight: bold; letter-spacing: 2px; }
+        .logo-main { color: #fff; } .logo-accent { color: var(--primary-accent); }
+        .nav-links { display: flex; list-style: none; gap: 30px; }
+        .nav-links a { text-decoration: none; color: #a0a0b0; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s ease; position: relative; }
+        .nav-links a:hover { color: #fff; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .auth-btn { background: linear-gradient(45deg, var(--primary-accent), var(--secondary-accent)); border: none; padding: 10px 25px; color: white; font-weight: 600; border-radius: 30px; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s; letter-spacing: 1px; font-size: 12px; text-transform: uppercase; white-space: nowrap; }
+        .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 74, 87, 0.4); }
+
+        /* --- SIDEBAR --- */
+        .sidebar { position: fixed; top: 0; left: -350px; width: 350px; height: 100vh; background: rgba(20, 20, 28, 0.98); backdrop-filter: blur(20px); border-right: 1px solid var(--glass-border); z-index: 1001; transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); padding: 40px; display: flex; flex-direction: column; }
+        .sidebar.active { left: 0; }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px; }
+        .close-btn { font-size: 30px; cursor: pointer; color: #a0a0b0; }
+        .sidebar-links { display: flex; flex-direction: column; gap: 20px; }
+        .sidebar-links a { text-decoration: none; color: #fff; font-size: 18px; transition: all 0.3s ease; }
+        .sidebar-links a:hover { color: var(--primary-accent); transform: translateX(10px); }
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.4s ease; }
+        .menu-overlay.active { opacity: 1; visibility: visible; }
+
+        /* --- LOGIN CARD --- */
+        .auth-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; position: relative; z-index: 2; }
+        .glass-card { background: rgba(13, 13, 20, 0.85); backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 40px; width: 100%; max-width: 400px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); text-align: center; }
+        .glass-card h2 { font-size: 32px; margin-bottom: 30px; font-family: 'Agency FB'; }
+
+        form input { width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); padding: 15px; border-radius: 12px; color: #fff; margin-bottom: 15px; outline: none; transition: 0.3s; font-size: 14px; }
+        form input:focus { border-color: var(--primary-accent); }
+        form input::placeholder { color: #666; }
+
+        .btn-submit { width: 100%; padding: 15px; background: linear-gradient(45deg, var(--primary-accent), var(--secondary-accent)); border: none; border-radius: 30px; color: #fff; font-weight: 600; font-size: 14px; letter-spacing: 1px; cursor: pointer; transition: 0.3s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 74, 87, 0.4); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .btn-biometric { background: transparent; border: 1px solid var(--secondary-accent); color: var(--secondary-accent); width: 100%; padding: 12px; border-radius: 12px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; margin-top: 10px; font-size: 14px; }
+        .btn-biometric:hover { background: rgba(255, 143, 112, 0.1); }
+
+        .divider { margin: 20px 0; color: #555; font-size: 13px; }
+
+        /* --- ERROR / SUCCESS MESSAGES --- */
+        .msg-box { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 15px; display: none; text-align: left; }
+        .msg-box.error { background: rgba(255, 74, 87, 0.12); border: 1px solid rgba(255, 74, 87, 0.3); color: #ff6b76; display: block; }
+        .msg-box.success { background: rgba(48, 209, 88, 0.12); border: 1px solid rgba(48, 209, 88, 0.3); color: #30d158; display: block; }
+
+        /* --- SWITCH TO SIGNUP LINK --- */
+        .switch-link { margin-top: 20px; font-size: 13px; color: #666; }
+        .switch-link a { color: var(--secondary-accent); text-decoration: none; }
+        .switch-link a:hover { text-decoration: underline; }
+
+        /* --- APPLE FACE ID MODAL --- */
+        #faceid-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .apple-face-card { width: 220px; height: 220px; background: #1c1c1e; border-radius: 45px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); animation: modalScale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes modalScale { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .face-frame { width: 80px; height: 80px; border: 3px solid rgba(255,255,255,0.1); border-radius: 20px; position: relative; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .scan-line { position: absolute; top: 0; width: 100%; height: 2px; background: var(--apple-green); box-shadow: 0 0 15px var(--apple-green); animation: scanLineMove 1.5s infinite ease-in-out; }
+        @keyframes scanLineMove { 0% { top: 0%; } 50% { top: 100%; } 100% { top: 0%; } }
+        .success-checkmark { display: none; width: 50px; height: 50px; }
+        .check-icon { width: 50px; height: 50px; border-radius: 50%; stroke-width: 3; stroke: var(--apple-green); stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+        .apple-label { font-size: 14px; font-weight: 600; color: #fff; letter-spacing: 0.5px; }
+
+        /* --- AI CHAT --- */
+        .ai-bot-trigger { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent)); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 20px; font-weight: bold; cursor: pointer; z-index: 1000; box-shadow: 0 10px 30px rgba(255, 74, 87, 0.4); animation: pulseBot 2s infinite; }
+        @keyframes pulseBot { 0% { box-shadow: 0 0 0 0 rgba(255, 74, 87, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(255, 74, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 74, 87, 0); } }
+        .ai-chat-window { position: fixed; bottom: 110px; right: 30px; width: 350px; height: 450px; background: rgba(20, 20, 28, 0.95); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 20px; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); z-index: 1000; }
+        .ai-chat-window.active { display: flex; }
+        .ai-header { padding: 20px; background: rgba(255,255,255,0.05); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-family: 'Agency FB'; font-size: 20px; }
+        .ai-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .bot-msg, .user-msg { padding: 12px 16px; border-radius: 12px; font-size: 14px; max-width: 80%; line-height: 1.4; }
+        .bot-msg { background: rgba(255,255,255,0.05); align-self: flex-start; border-bottom-left-radius: 4px; color: #ccc; }
+        .user-msg { background: var(--primary-accent); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .ai-input-area { padding: 15px; border-top: 1px solid var(--glass-border); display: flex; gap: 10px; }
+        .ai-input-area input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 10px 15px; border-radius: 20px; color: #fff; outline: none; }
+        .ai-input-area button { background: var(--primary-accent); border: none; width: 40px; height: 40px; border-radius: 50%; color: #fff; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-visuals">
+        <div class="row-container"><div class="scroll-row animate-ltr" id="row1"></div></div>
+        <div class="row-container"><div class="scroll-row animate-rtl" id="row2"></div></div>
+    </div>
+
+    <header class="header">
+        <div class="logo-container">
+            <div class="menu-trigger" onclick="toggleMenu()">☰</div>
+            <div class="logo"><span class="logo-main">EVENT</span><span class="logo-accent">ORG</span></div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="register.html">Register</a></li>
+            <li><a href="community.html">Community</a></li>
+            <li><a href="merch.html">Merch</a></li>
+            <li><a href="ticket.html">Tickets</a></li>
+        </ul>
+        <div class="header-right">
+            <button class="auth-btn" onclick="window.location.href='login.html'">LOGIN</button>
+            <button class="auth-btn" onclick="window.location.href='cart.html'">
+                CART (<span id="globalCartCount">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3 style="font-family:'Agency FB'; font-size:24px; color:#fff;">QUICK MENU</h3>
+            <div class="close-btn" onclick="toggleMenu()">×</div>
+        </div>
+        <div class="sidebar-links">
+            <a href="game.html" style="color:var(--primary-accent); font-weight:bold;">⚡ Play Neon Rush</a>
+            <a href="ticket.html">Payment & Tickets</a>
+            <a href="contact.html">Support Center</a>
+        </div>
+    </div>
+
+    <div class="auth-container">
+        <div class="glass-card">
+            <h2>LOGIN</h2>
+
+            <div id="msgBox" class="msg-box"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <input type="email" id="emailInput" placeholder="Email" required>
+                <input type="password" id="passwordInput" placeholder="Password" required>
+                <button type="submit" class="btn-submit" id="loginBtn">LOGIN</button>
+            </form>
+
+            <div class="divider">— OR —</div>
+
+            <button class="btn-biometric" onclick="triggerFaceID()">
+                <span>🔒</span> FACE ID LOGIN
+            </button>
+
+            <div class="switch-link">
+                Don't have an account? <a href="register.html">Sign up here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Face ID Modal -->
+    <div id="faceid-modal">
+        <div class="apple-face-card">
+            <div class="face-frame">
+                <div class="scan-line" id="scan-line"></div>
+                <svg class="success-checkmark" id="check-svg" viewBox="0 0 52 52">
+                    <circle class="check-icon" cx="26" cy="26" r="25" fill="none"/>
+                    <path class="check-icon" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+            </div>
+            <div class="apple-label" id="face-status">Face ID</div>
+        </div>
+    </div>
+
+    <!-- AI Chat -->
+    <div class="ai-bot-trigger" onclick="toggleAI()">AI</div>
+    <div class="ai-chat-window" id="aiChatWindow">
+        <div class="ai-header">
+            <span>AI ASSISTANT</span>
+            <span onclick="toggleAI()" style="cursor:pointer">×</span>
+        </div>
+        <div id="aiMessages" class="ai-messages">
+            <div class="bot-msg">How can I help you today?</div>
+        </div>
+        <div class="ai-input-area">
+            <input id="aiInput" placeholder="Type your query..." onkeypress="if(event.key==='Enter') sendAiMessage()">
+            <button onclick="sendAiMessage()">❯</button>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:5000';
+
+        // ── Login ────────────────────────────────────────────────
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const email    = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+            const btn      = document.getElementById('loginBtn');
+            const msgBox   = document.getElementById('msgBox');
+
+            msgBox.className = 'msg-box';
+            msgBox.textContent = '';
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+
+            try {
+                const res  = await fetch(`${API}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('eventOrgUser', JSON.stringify(data.user));
+                    msgBox.className = 'msg-box success';
+                    msgBox.textContent = 'Login successful! Redirecting...';
+                    setTimeout(() => window.location.href = 'index.html', 1000);
+                } else {
+                    msgBox.className = 'msg-box error';
+                    msgBox.textContent = data.error || 'Login failed. Please try again.';
+                    btn.disabled = false;
+                    btn.textContent = 'LOGIN';
+                }
+            } catch (err) {
+                msgBox.className = 'msg-box error';
+                msgBox.textContent = 'Cannot reach server. Make sure app.py is running on port 5000.';
+                btn.disabled = false;
+                btn.textContent = 'LOGIN';
+            }
+        }
+
+        // ── Face ID (UI mock) ────────────────────────────────────
+        function triggerFaceID() {
+            const modal    = document.getElementById('faceid-modal');
+            const scanLine = document.getElementById('scan-line');
+            const checkSvg = document.getElementById('check-svg');
+            const status   = document.getElementById('face-status');
+
+            modal.style.display = 'flex';
+            status.innerText = 'Verifying...';
+
+            setTimeout(() => {
+                scanLine.style.display = 'none';
+                checkSvg.style.display = 'block';
+                status.innerText = 'Success';
+                setTimeout(() => window.location.href = 'index.html', 1000);
+            }, 2000);
+        }
+
+        // ── Sidebar ──────────────────────────────────────────────
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('menuOverlay').classList.toggle('active');
+        }
+
+        // ── AI Chat ──────────────────────────────────────────────
+        function toggleAI() {
+            document.getElementById('aiChatWindow').classList.toggle('active');
+        }
+
+        function sendAiMessage() {
+            const input     = document.getElementById('aiInput');
+            const container = document.getElementById('aiMessages');
+            const text      = input.value.trim();
+            if (!text) return;
+
+            const userDiv = document.createElement('div');
+            userDiv.className = 'user-msg';
+            userDiv.textContent = text;
+            container.appendChild(userDiv);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            setTimeout(() => {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'bot-msg';
+                const t = text.toLowerCase();
+                if (t.includes('register') || t.includes('signup'))
+                    botDiv.textContent = 'You can create an account on the Register page.';
+                else if (t.includes('password'))
+                    botDiv.textContent = 'Make sure your password is correct. Contact support if you need a reset.';
+                else
+                    botDiv.textContent = 'Processing your request...';
+                container.appendChild(botDiv);
+                container.scrollTop = container.scrollHeight;
+            }, 800);
+        }
+
+        // ── Background rows ──────────────────────────────────────
+        const imgUrls = [
+            'https://images.unsplash.com/photo-1540575861501-7ce0e220abb1?auto=format&fit=crop&w=600',
+            'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600',
+            'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=600'
+        ];
+
+        function populateRow(id) {
+            const row = document.getElementById(id);
+            [...imgUrls, ...imgUrls].forEach(url => {
+                row.innerHTML += `<div class="bg-card"><img src="${url}" alt=""></div>`;
+            });
+        }
+
+        window.onload = () => {
+            populateRow('row1');
+            populateRow('row2');
+            const cart = JSON.parse(localStorage.getItem('eventOrgCart')) || [];
+            document.getElementById('globalCartCount').innerText =
+                cart.reduce((s, i) => s + (i.quantity || 1), 0);
+        };
+    </script>
+</body>
+</html>
